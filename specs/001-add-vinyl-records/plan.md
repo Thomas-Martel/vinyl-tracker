@@ -31,7 +31,7 @@ alternatives are in [research.md](research.md).
 | Testcontainers.PostgreSql | 4.17.0 | integration tests | Throwaway real PostgreSQL per run; see [research.md R6](research.md#r6-integration-tests-against-real-postgresql-principle-iii-iv-justification) |
 | solid-js, @solidjs/web | 2.0.4 | frontend | Mandated by the constitution |
 | @ui-sdk/solid, @ui-sdk/core | 0.1.0-beta.24 (exact) | frontend | Mandated by the constitution |
-| vite, @solidjs/vite-plugin | 8.x / 3.0.1 | frontend (dev) | Build and dev server for Solid 2 |
+| vite, @solidjs/vite-plugin | 8.4.x / 3.0.1 | frontend (dev) | Build and dev server for Solid 2. The plugin's other peers (`@babel/core`, `@solidjs/babel-plugin`, `@solidjs/start-devtools`, `@testing-library/jest-dom`) are optional and not installed; it compiles with its own `@solidjs/compiler` dependency |
 | typescript | 7.x | frontend (dev) | Type checking |
 | vitest, jsdom | 5.x / 31.x | frontend (dev) | Component tests |
 | @biomejs/biome | 2.6.x | frontend (dev) | Format + lint in one package (replaces ESLint + Prettier) |
@@ -71,7 +71,7 @@ list).
 |------------------|------------------------|-----|------|
 | I. Clean Architecture | Four projects; references only point inward (Api → Infrastructure → Application → Domain). Validation in Domain. Endpoints return `RecordResponse` DTOs, never `Record`. | ✅ | ✅ |
 | II. Test-First | tasks will order each test before its implementation: Domain rules, each endpoint case in [contracts](contracts/records-api.md#required-integration-test-cases), each component behavior. | ✅ | ✅ |
-| III. Endpoint integration tests | Both endpoints: success + every documented error (16 cases listed in the contract), over HTTP via `WebApplicationFactory`, real PostgreSQL via Testcontainers; no InMemory/SQLite. Discogs not involved. | ✅ | ✅ |
+| III. Endpoint integration tests | Both endpoints: success + every documented error, including 500 (18 cases listed in the contract), over HTTP via `WebApplicationFactory`, real PostgreSQL via Testcontainers; no InMemory/SQLite. Discogs not involved. | ✅ | ✅ |
 | IV. Minimal Dependencies | Every package listed above with a reason; Testcontainers justified in research R6; rejected packages listed. | ✅ | ✅ |
 | V. No Premature Abstractions | One interface (`IRecordStore`), an Application port at the persistence boundary (explicitly allowed). `DbContext` used directly; no generic repository, mediator or mapper; BCL `TimeProvider` instead of a custom clock. | ✅ | ✅ |
 | Stack: one repo, ASP.NET Core + EF Core, PostgreSQL via migrations, Solid 2.0 + strict TS + ui-sdk, REST, problem-details errors | As specified in Technical Context and the contract. | ✅ | ✅ |
@@ -131,6 +131,9 @@ backend/
     └── VinylTracker.Api.IntegrationTests/   # WebApplicationFactory + Testcontainers
         ├── PostgresFixture.cs               # one container per run, TRUNCATE per test
         ├── FixedTimeProvider.cs             # hand-written fake clock
+        ├── ApiFactory.cs                    # WebApplicationFactory<Program> with test DB + clock
+        ├── HarnessTests.cs                  # startup migration creates the schema
+        ├── RecordStoreTests.cs              # EfRecordStore add + newest-first ordering
         ├── GetRecordsTests.cs
         └── PostRecordTests.cs
 
@@ -146,6 +149,7 @@ frontend/
 └── src/
     ├── main.tsx                     # render(() => <App />, root)
     ├── App.tsx                      # page layout: form above list
+    ├── App.test.tsx                 # wiring: add via action, list load/error, refresh after add
     ├── styles.css
     ├── api/
     │   └── records.ts               # listRecords, createRecord (typed fetch, problem-details parsing)
@@ -177,9 +181,11 @@ fully covered by the integration tests. The frontend is one Vite app organized b
 - **Request flow (POST)**: `RecordEndpoints` maps `CreateRecordRequest` → `AddRecord` use case
   → `Record.Create(..., TimeProvider)` → on errors, `Results.ValidationProblem(errors)`; on
   success, `IRecordStore.AddAsync` then `201` with `RecordResponse`.
-- **Malformed bodies**: `AddProblemDetails()` plus configuring JSON binding failures to return
-  problem details, so a non-integer `year` or invalid JSON yields `400 application/problem+json`
-  (contract cases 15–16).
+- **Error shape**: `AddProblemDetails()`, `UseExceptionHandler()` and `UseStatusCodePages()`
+  so every error, including 415 and unhandled 500s, returns `application/problem+json`
+  without exception details outside Development. JSON binding failures are configured to
+  return problem details too, so a non-integer `year` or invalid JSON yields
+  `400 application/problem+json` (contract cases 15–18).
 - **Frontend data flow (Solid 2.0)**: `collection.ts` holds `records` (async `createMemo`)
   and `addRecord` (`action` generator that posts, then `refresh(records)` on success and returns
   `{ ok: true }` or `{ ok: false, errors }`). `AddRecordForm` awaits `addRecord`, shows

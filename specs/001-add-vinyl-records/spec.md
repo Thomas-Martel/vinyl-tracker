@@ -84,8 +84,9 @@ confirm all records are listed with all fields, in the stated order.
 
 - Leading and trailing spaces in any text field are removed before saving; a required field
   containing only spaces counts as empty.
-- Text longer than the field's limit (see FR-006) is rejected with a message naming the field
-  and the limit.
+- Text cannot be entered beyond the field's limit (see FR-006). If longer text still reaches
+  the system (for example, through the API), it is rejected with a message naming the field and
+  the limit.
 - Non-numeric year input (e.g., "late 60s") is rejected with the accepted year range shown.
 - Notes may contain line breaks and are displayed with them preserved.
 - Artist and title with non-ASCII characters (e.g., "Björk", "坂本龍一") are saved and shown

@@ -8,6 +8,10 @@ camelCase property names. No authentication (FR-015).
 Every endpoint below MUST have integration tests covering the success path and each listed
 error response (constitution Principle III).
 
+Every error response, whatever its status, has an RFC 9457 problem-details body
+(`Content-Type: application/problem+json`). A 500 body never contains exception messages or
+stack traces outside the Development environment.
+
 ---
 
 ## GET /api/records
@@ -121,8 +125,8 @@ problem details with status 400. When the offending property is known, `errors` 
 | Status | When |
 |--------|------|
 | 400 | Validation failed or malformed body (above) |
-| 415 | `Content-Type` is not `application/json` |
-| 500 | Unexpected failure; no partial record is created |
+| 415 | `Content-Type` is not `application/json`; problem details |
+| 500 | Unexpected failure (e.g., database unavailable); problem details; no partial record is created |
 
 ---
 
@@ -145,4 +149,10 @@ problem details with status 400. When the offending property is known, `errors` 
 | 13 | POST | Same artist and title twice | 201 twice; two records listed |
 | 14 | POST | Non-ASCII artist/title, note with line breaks | Round-trips exactly |
 | 15 | POST | `"year": "late 60s"`; invalid JSON | 400 problem details; nothing saved |
-| 16 | POST | `Content-Type: text/plain` | 415 |
+| 16 | POST | `Content-Type: text/plain` | 415 problem details |
+| 17 | POST | Database stopped after the API started; valid body | 500 problem details, no exception details |
+| 18 | GET | Database stopped after the API started | 500 problem details, no exception details |
+
+Cases 17–18 use a dedicated PostgreSQL container (not the shared test database) that is stopped
+after the API has started, because the API applies migrations at startup and would not start
+without a database.
