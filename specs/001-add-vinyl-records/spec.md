@@ -1,6 +1,6 @@
 # Feature Specification: Add and View Vinyl Records
 
-**Feature Branch**: `main` (no feature branch created)
+**Feature Branch**: `001-add-vinyl-records`
 
 **Created**: 2026-12-03
 
