@@ -1,31 +1,3 @@
-<!--
-Sync Impact Report
-==================
-Version change: (unversioned template) → 1.0.0
-Bump rationale: Initial ratification; all placeholders replaced with concrete governance.
-
-Modified principles (template slot → adopted title):
-  - [PRINCIPLE_1_NAME] → I. Clean Architecture
-  - [PRINCIPLE_2_NAME] → II. Test-First (NON-NEGOTIABLE)
-  - [PRINCIPLE_3_NAME] → III. Every Endpoint Has Integration Tests
-  - [PRINCIPLE_4_NAME] → IV. Minimal Dependencies
-  - [PRINCIPLE_5_NAME] → V. No Premature Abstractions
-
-Added sections:
-  - Technology Stack & Architecture Constraints (was [SECTION_2_NAME])
-  - Development Workflow & Quality Gates (was [SECTION_3_NAME])
-  - Governance (filled)
-
-Removed sections: none
-
-Templates reviewed (read at runtime, not modified by this command):
-  - .specify/templates/plan-template.md (Constitution Check gate reads this file)
-  - .specify/templates/spec-template.md
-  - .specify/templates/tasks-template.md
-
-Deferred TODOs: none
--->
-
 # Vinyl Tracker Constitution
 
 ## Core Principles
