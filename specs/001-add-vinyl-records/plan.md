@@ -127,17 +127,20 @@ backend/
 │   └── VinylTracker.Api/            # composition root
 │       ├── Program.cs               # DI, ProblemDetails, migrate on startup, map endpoints
 │       ├── RecordEndpoints.cs       # GET/POST /api/records
-│       └── RecordDtos.cs            # CreateRecordRequest, RecordResponse
+│       ├── RecordDtos.cs            # CreateRecordRequest, RecordResponse
+│       └── BadRequestExceptionHandler.cs # binding failures (bad JSON, wrong type, 415) → problem details
 └── tests/
     ├── VinylTracker.Domain.Tests/           # unit tests for Record.Create rules
     └── VinylTracker.Api.IntegrationTests/   # WebApplicationFactory + Testcontainers
         ├── PostgresFixture.cs               # one container per run, TRUNCATE per test
         ├── FixedTimeProvider.cs             # hand-written fake clock
         ├── ApiFactory.cs                    # WebApplicationFactory<Program> with test DB + clock
+        ├── ApiTest.cs                       # base for endpoint tests: fresh API, emptied DB, fixed clock
         ├── HarnessTests.cs                  # startup migration creates the schema
         ├── RecordStoreTests.cs              # EfRecordStore add + newest-first ordering
         ├── GetRecordsTests.cs
-        └── PostRecordTests.cs
+        ├── PostRecordTests.cs
+        └── UnavailableDatabaseTests.cs      # cases 17–18: dedicated container stopped after startup
 
 frontend/
 ├── package.json                     # exact versions; scripts: dev, build, test, check, typecheck
@@ -154,7 +157,8 @@ frontend/
     ├── App.test.tsx                 # wiring: add via action, list load/error, refresh after add
     ├── styles.css
     ├── api/
-    │   └── records.ts               # listRecords, createRecord (typed fetch, problem-details parsing)
+    │   ├── records.ts               # listRecords, createRecord (typed fetch, problem-details parsing)
+    │   └── records.test.ts
     ├── records/
     │   ├── collection.ts            # records = createMemo(listRecords); addRecord = action(...)
     │   ├── AddRecordForm.tsx        # ui-sdk Field/Input/Textarea/Select/Button
@@ -162,6 +166,8 @@ frontend/
     │   ├── RecordList.tsx           # <Loading>/<Errored>/<For>, empty state
     │   └── RecordList.test.tsx
     └── test/
+        ├── setup.ts                 # jsdom stub for getAnimations (used by ui-sdk popups)
+        ├── form.ts                  # fill/submit/chooseFormat helpers shared by form and App tests
         ├── render.ts                # tiny render-into-container helper + settle()
         └── render.test.tsx          # smoke test proving the harness (Solid 2.0 in jsdom)
 

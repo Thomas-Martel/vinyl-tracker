@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using VinylTracker.Api;
+using VinylTracker.Application;
 using VinylTracker.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +11,11 @@ var connectionString = builder.Configuration.GetConnectionString("Records")
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddProblemDetails();
 builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddScoped<AddRecord>();
+
+// Binding failures throw, so BadRequestExceptionHandler can answer them with problem details.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
+builder.Services.AddExceptionHandler<BadRequestExceptionHandler>();
 
 var app = builder.Build();
 
@@ -17,6 +24,12 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     await scope.ServiceProvider.GetRequiredService<VinylTrackerDbContext>().Database.MigrateAsync();
 }
+
+// Every error, whatever its status, is problem details; 500s carry no exception details.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+app.MapRecordEndpoints();
 
 await app.RunAsync();
 

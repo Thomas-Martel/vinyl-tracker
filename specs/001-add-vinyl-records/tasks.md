@@ -90,46 +90,46 @@ tests confirm persistence by reading the database directly, so no list endpoint 
 
 ### Domain validation (test → implement pairs)
 
-- [ ] T029 [US1] Write failing tests in `backend/tests/VinylTracker.Domain.Tests/RecordValidationTests.cs` for required and blank artist and title, with the messages from data-model.md "Validation error messages"
-- [ ] T030 [US1] Implement required rules for data-model.md Record.Artist and Record.Title in `backend/src/VinylTracker.Domain/Record.cs` so T029 passes
-- [ ] T031 [US1] Add failing tests to `backend/tests/VinylTracker.Domain.Tests/RecordValidationTests.cs` for each text field at its limit and one over
-- [ ] T032 [US1] Implement length limits for data-model.md Record.Artist, Record.Title, Record.Country, Record.CatalogNumber, Record.Note in `backend/src/VinylTracker.Domain/Record.cs` so T031 passes
-- [ ] T033 [US1] Add failing tests to `backend/tests/VinylTracker.Domain.Tests/RecordValidationTests.cs` for year 1947, 1948, current year + 1 and current year + 2 using `FixedTimeProvider`
-- [ ] T034 [US1] Implement the range rule for data-model.md Record.Year in `backend/src/VinylTracker.Domain/Record.cs` so T033 passes
-- [ ] T035 [US1] Add failing tests to `backend/tests/VinylTracker.Domain.Tests/RecordValidationTests.cs` for format `LP`, `EP`, `Single` accepted and `CD`, `lp` rejected, and for several invalid fields reported together in one result
-- [ ] T036 [US1] Implement parsing of data-model.md Record.Format (exact, case-sensitive) and collect all field errors in one result in `backend/src/VinylTracker.Domain/Record.cs` so T035 passes
+- [X] T029 [US1] Write failing tests in `backend/tests/VinylTracker.Domain.Tests/RecordValidationTests.cs` for required and blank artist and title, with the messages from data-model.md "Validation error messages"
+- [X] T030 [US1] Implement required rules for data-model.md Record.Artist and Record.Title in `backend/src/VinylTracker.Domain/Record.cs` so T029 passes
+- [X] T031 [US1] Add failing tests to `backend/tests/VinylTracker.Domain.Tests/RecordValidationTests.cs` for each text field at its limit and one over
+- [X] T032 [US1] Implement length limits for data-model.md Record.Artist, Record.Title, Record.Country, Record.CatalogNumber, Record.Note in `backend/src/VinylTracker.Domain/Record.cs` so T031 passes
+- [X] T033 [US1] Add failing tests to `backend/tests/VinylTracker.Domain.Tests/RecordValidationTests.cs` for year 1947, 1948, current year + 1 and current year + 2 using `FixedTimeProvider`
+- [X] T034 [US1] Implement the range rule for data-model.md Record.Year in `backend/src/VinylTracker.Domain/Record.cs` so T033 passes
+- [X] T035 [US1] Add failing tests to `backend/tests/VinylTracker.Domain.Tests/RecordValidationTests.cs` for format `LP`, `EP`, `Single` accepted and `CD`, `lp` rejected, and for several invalid fields reported together in one result
+- [X] T036 [US1] Implement parsing of data-model.md Record.Format (exact, case-sensitive) and collect all field errors in one result in `backend/src/VinylTracker.Domain/Record.cs` so T035 passes
 
 ### POST /api/records (test → implement)
 
-- [ ] T037 [US1] Write failing integration tests in `backend/tests/VinylTracker.Api.IntegrationTests/PostRecordTests.cs` for contract cases 4 (all fields → 201, row saved), 5 (only artist and title), 12 (trimming, blank → null), 13 (duplicates) and 14 (non-ASCII, line breaks), asserting the stored row via `VinylTrackerDbContext`
-- [ ] T038 [US1] Add failing integration tests to `backend/tests/VinylTracker.Api.IntegrationTests/PostRecordTests.cs` for contract cases 6, 7, 8, 9, 10 and 11 (400 problem details with the expected `errors` keys; no row saved)
-- [ ] T039 [US1] Add failing integration tests to `backend/tests/VinylTracker.Api.IntegrationTests/PostRecordTests.cs` for contract cases 15 (`"year": "late 60s"`, invalid JSON → 400 `application/problem+json`, `errors.year` when known), 16 (`text/plain` → 415 `application/problem+json`) and 17 (database unavailable: start `ApiFactory` on a dedicated PostgreSQL container, stop that container, POST a valid record → 500 `application/problem+json` without exception details)
-- [ ] T040 [P] [US1] Create `CreateRecordRequest` and `RecordResponse` in `backend/src/VinylTracker.Api/RecordDtos.cs` per contracts/records-api.md (camelCase, nulls written, `format` as string)
-- [ ] T041 [P] [US1] Implement the use case `backend/src/VinylTracker.Application/AddRecord.cs` (calls `Record.Create`, on success `IRecordStore.AddAsync`, returns the record or the field errors)
-- [ ] T042 [US1] Implement `POST /api/records` in `backend/src/VinylTracker.Api/RecordEndpoints.cs` (201 with `RecordResponse`, no `Location`; `Results.ValidationProblem` on errors), register `AddRecord` and map the endpoints in `backend/src/VinylTracker.Api/Program.cs`, so T037 and T038 pass
-- [ ] T043 [US1] Make JSON binding failures return 400 `application/problem+json` naming the property when known, in `backend/src/VinylTracker.Api/Program.cs`, so the case-15 tests in T039 pass
-- [ ] T044 [US1] Add `UseExceptionHandler()` and `UseStatusCodePages()` in `backend/src/VinylTracker.Api/Program.cs` so 415 and unhandled failures return problem details (no exception details outside Development), so the case-16 and case-17 tests in T039 pass
+- [X] T037 [US1] Write failing integration tests in `backend/tests/VinylTracker.Api.IntegrationTests/PostRecordTests.cs` for contract cases 4 (all fields → 201, row saved), 5 (only artist and title), 12 (trimming, blank → null), 13 (duplicates) and 14 (non-ASCII, line breaks), asserting the stored row via `VinylTrackerDbContext`
+- [X] T038 [US1] Add failing integration tests to `backend/tests/VinylTracker.Api.IntegrationTests/PostRecordTests.cs` for contract cases 6, 7, 8, 9, 10 and 11 (400 problem details with the expected `errors` keys; no row saved)
+- [X] T039 [US1] Add failing integration tests to `backend/tests/VinylTracker.Api.IntegrationTests/PostRecordTests.cs` for contract cases 15 (`"year": "late 60s"`, invalid JSON → 400 `application/problem+json`, `errors.year` when known), 16 (`text/plain` → 415 `application/problem+json`) and 17 (database unavailable: start `ApiFactory` on a dedicated PostgreSQL container, stop that container, POST a valid record → 500 `application/problem+json` without exception details)
+- [X] T040 [P] [US1] Create `CreateRecordRequest` and `RecordResponse` in `backend/src/VinylTracker.Api/RecordDtos.cs` per contracts/records-api.md (camelCase, nulls written, `format` as string)
+- [X] T041 [P] [US1] Implement the use case `backend/src/VinylTracker.Application/AddRecord.cs` (calls `Record.Create`, on success `IRecordStore.AddAsync`, returns the record or the field errors)
+- [X] T042 [US1] Implement `POST /api/records` in `backend/src/VinylTracker.Api/RecordEndpoints.cs` (201 with `RecordResponse`, no `Location`; `Results.ValidationProblem` on errors), register `AddRecord` and map the endpoints in `backend/src/VinylTracker.Api/Program.cs`, so T037 and T038 pass
+- [X] T043 [US1] Make JSON binding failures return 400 `application/problem+json` naming the property when known, in `backend/src/VinylTracker.Api/Program.cs`, so the case-15 tests in T039 pass
+- [X] T044 [US1] Add `UseExceptionHandler()` and `UseStatusCodePages()` in `backend/src/VinylTracker.Api/Program.cs` so 415 and unhandled failures return problem details (no exception details outside Development), so the case-16 and case-17 tests in T039 pass
 
 ### Frontend: API client
 
-- [ ] T045 [US1] Write failing tests in `frontend/src/api/records.test.ts` for `createRecord`: 201 → `{ ok: true, record }`; 400 problem details → `{ ok: false, errors }` keyed by field; network failure or 5xx → `{ ok: false, error }` with a user-facing message (stub `fetch` with `vi.stubGlobal`)
-- [ ] T046 [US1] Implement `createRecord` in `frontend/src/api/records.ts` so T045 passes
+- [X] T045 [US1] Write failing tests in `frontend/src/api/records.test.ts` for `createRecord`: 201 → `{ ok: true, record }`; 400 problem details → `{ ok: false, errors }` keyed by field; network failure or 5xx → `{ ok: false, error }` with a user-facing message (stub `fetch` with `vi.stubGlobal`)
+- [X] T046 [US1] Implement `createRecord` in `frontend/src/api/records.ts` so T045 passes
 
 ### Frontend: add form
 
-- [ ] T047 [US1] Write failing tests in `frontend/src/records/AddRecordForm.test.tsx`: every field has a label; artist and title are `required`; `maxlength` matches data-model.md; format offers none, LP, EP, Single; submitting sends the typed values to the `onAdd` prop
-- [ ] T048 [US1] Implement `frontend/src/records/AddRecordForm.tsx` with `@ui-sdk/solid` `Field`, `FieldLabel`, `FieldError`, `Input`, `Textarea`, `Select` (items `LP`, `EP`, `Single` plus none) and `Button`; uncontrolled inputs; year as a text `Input` with `inputmode="numeric"`; `onAdd` prop returning `Promise<result>`; so T047 passes
-- [ ] T049 [US1] Add failing tests to `frontend/src/records/AddRecordForm.test.tsx`: server field errors appear under the matching fields via `<Field invalid>` and the typed values stay; editing a field clears its server error; a non-integer year ("late 60s") shows the year message without calling `onAdd`; a general failure shows a form-level error and keeps values
-- [ ] T050 [US1] Implement error display and the client-side whole-number check for data-model.md Record.Year in `frontend/src/records/AddRecordForm.tsx` so T049 passes
-- [ ] T051 [US1] Add failing tests to `frontend/src/records/AddRecordForm.test.tsx`: while saving the button reads "Saving…" and is disabled; on success the form resets and shows "Saved {title}"
-- [ ] T052 [US1] Implement the saving state with a `createOptimistic(false)` flag and the reset-on-success behavior in `frontend/src/records/AddRecordForm.tsx` so T051 passes
+- [X] T047 [US1] Write failing tests in `frontend/src/records/AddRecordForm.test.tsx`: every field has a label; artist and title are `required`; `maxlength` matches data-model.md; format offers none, LP, EP, Single; submitting sends the typed values to the `onAdd` prop
+- [X] T048 [US1] Implement `frontend/src/records/AddRecordForm.tsx` with `@ui-sdk/solid` `Field`, `FieldLabel`, `FieldError`, `Input`, `Textarea`, `Select` (items `LP`, `EP`, `Single` plus none) and `Button`; uncontrolled inputs; year as a text `Input` with `inputmode="numeric"`; `onAdd` prop returning `Promise<result>`; so T047 passes
+- [X] T049 [US1] Add failing tests to `frontend/src/records/AddRecordForm.test.tsx`: server field errors appear under the matching fields via `<Field invalid>` and the typed values stay; editing a field clears its server error; a non-integer year ("late 60s") shows the year message without calling `onAdd`; a general failure shows a form-level error and keeps values
+- [X] T050 [US1] Implement error display and the client-side whole-number check for data-model.md Record.Year in `frontend/src/records/AddRecordForm.tsx` so T049 passes
+- [X] T051 [US1] Add failing tests to `frontend/src/records/AddRecordForm.test.tsx`: while saving the button reads "Saving…" and is disabled; on success the form resets and shows "Saved {title}"
+- [X] T052 [US1] Implement the saving state with a `createOptimistic(false)` flag and the reset-on-success behavior in `frontend/src/records/AddRecordForm.tsx` so T051 passes
 
 ### Frontend: wiring
 
-- [ ] T053 [US1] Write failing tests in `frontend/src/App.test.tsx` with `fetch` stubbed (`GET /api/records` → `[]`, `POST /api/records` per test): `App` renders the add form; submitting it sends `POST /api/records` with the typed values as JSON and shows "Saved {title}"; a 400 response shows the field error from the server
-- [ ] T054 [US1] Create `frontend/src/records/collection.ts` exporting `createCollection()` that returns `addRecord = action(function* (input) { … yield createRecord(input) … })` (Solid 2.0 `action`, per research.md R7), and render `<AddRecordForm onAdd={collection.addRecord} />` from `frontend/src/App.tsx` with the collection created inside `App`, so T053 passes
-- [ ] T055 [P] [US1] Style the form in `frontend/src/styles.css` (labels above inputs, error text color, works at phone width)
-- [ ] T056 [US1] Validate US1 with quickstart.md manual checks 2–7 (excluding list-only parts) against `docker compose up --build`
+- [X] T053 [US1] Write failing tests in `frontend/src/App.test.tsx` with `fetch` stubbed (`GET /api/records` → `[]`, `POST /api/records` per test): `App` renders the add form; submitting it sends `POST /api/records` with the typed values as JSON and shows "Saved {title}"; a 400 response shows the field error from the server
+- [X] T054 [US1] Create `frontend/src/records/collection.ts` exporting `createCollection()` that returns `addRecord = action(function* (input) { … yield createRecord(input) … })` (Solid 2.0 `action`, per research.md R7), and render `<AddRecordForm onAdd={collection.addRecord} />` from `frontend/src/App.tsx` with the collection created inside `App`, so T053 passes
+- [X] T055 [P] [US1] Style the form in `frontend/src/styles.css` (labels above inputs, error text color, works at phone width)
+- [X] T056 [US1] Validate US1 with quickstart.md manual checks 2–7 (excluding list-only parts) against `docker compose up --build`
 
 **Checkpoint**: Records can be added through the UI with full validation; they persist in
 PostgreSQL.
