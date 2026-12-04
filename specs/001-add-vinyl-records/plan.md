@@ -24,7 +24,8 @@ alternatives are in [research.md](research.md).
 
 | Package | Version | Where | Justification (Principle IV) |
 |---------|---------|-------|------------------------------|
-| Microsoft.EntityFrameworkCore (+ `.Design` for migrations) | 10.0.15 | Infrastructure | Mandated by the constitution |
+| Microsoft.EntityFrameworkCore | 10.0.15 | Infrastructure | Mandated by the constitution |
+| Microsoft.EntityFrameworkCore.Design | 10.0.15 | Api (design-time only, `PrivateAssets all`) | Required by `dotnet ef` in the startup project to generate migrations; not shipped |
 | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | Infrastructure | PostgreSQL provider for EF Core |
 | xunit.v3 | 4.0.3 | tests | Test framework; runs on Microsoft.Testing.Platform (opted in via `backend/global.json`), so the VSTest packages `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` are not needed |
 | Microsoft.AspNetCore.Mvc.Testing | 10.0.15 | integration tests | `WebApplicationFactory`, required by Principle III |
@@ -111,6 +112,7 @@ backend/
 │   ├── VinylTracker.Domain/         # no package references
 │   │   ├── Record.cs                # Create(...) → Record or field errors
 │   │   ├── RecordFormat.cs
+│   │   ├── RecordInput.cs           # raw values entered, before validation
 │   │   └── ValidationResult.cs      # record-or-errors result
 │   ├── VinylTracker.Application/    # references Domain only
 │   │   ├── IRecordStore.cs          # port: AddAsync, ListNewestFirstAsync
@@ -160,7 +162,8 @@ frontend/
     │   ├── RecordList.tsx           # <Loading>/<Errored>/<For>, empty state
     │   └── RecordList.test.tsx
     └── test/
-        └── render.ts                # tiny render-into-container helper
+        ├── render.ts                # tiny render-into-container helper + settle()
+        └── render.test.tsx          # smoke test proving the harness (Solid 2.0 in jsdom)
 
 docker-compose.yml                   # db, api, web; only web publishes 8080
 .env.example                         # POSTGRES_PASSWORD=

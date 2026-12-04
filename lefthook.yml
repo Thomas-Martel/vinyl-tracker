@@ -31,8 +31,7 @@ pre-push:
       priority: 2
       root: "backend/"
       glob: "*"
-      # TODO(T016): remove --ignore-exit-code 8 ("zero tests ran") once the first tests exist.
-      run: dotnet test --solution VinylTracker.slnx --no-build --ignore-exit-code 8
+      run: dotnet test --solution VinylTracker.slnx --no-build
     frontend-test:
       priority: 3
       root: "frontend/"
