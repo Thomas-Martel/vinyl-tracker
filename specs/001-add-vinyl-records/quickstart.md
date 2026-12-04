@@ -30,7 +30,8 @@ phone or laptop on the same home network (FR-016).
 ## 3. Automated tests
 
 ```bash
-dotnet test backend           # Domain unit tests + API integration tests (starts a PostgreSQL container)
+(cd backend && dotnet test)   # Domain unit tests + API integration tests (starts a PostgreSQL container)
+                              # run inside backend/ so backend/global.json selects the test runner
 npm --prefix frontend test    # Vitest component tests
 ```
 

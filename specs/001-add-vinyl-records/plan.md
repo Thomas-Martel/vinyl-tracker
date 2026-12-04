@@ -26,14 +26,14 @@ alternatives are in [research.md](research.md).
 |---------|---------|-------|------------------------------|
 | Microsoft.EntityFrameworkCore (+ `.Design` for migrations) | 10.0.15 | Infrastructure | Mandated by the constitution |
 | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | Infrastructure | PostgreSQL provider for EF Core |
-| xunit.v3, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk | 4.0.3 / 4.0.1 / 18.12.0 | tests | Test framework and runner |
+| xunit.v3 | 4.0.3 | tests | Test framework; runs on Microsoft.Testing.Platform (opted in via `backend/global.json`), so the VSTest packages `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` are not needed |
 | Microsoft.AspNetCore.Mvc.Testing | 10.0.15 | integration tests | `WebApplicationFactory`, required by Principle III |
 | Testcontainers.PostgreSql | 4.17.0 | integration tests | Throwaway real PostgreSQL per run; see [research.md R6](research.md#r6-integration-tests-against-real-postgresql-principle-iii-iv-justification) |
 | solid-js, @solidjs/web | 2.0.4 | frontend | Mandated by the constitution |
 | @ui-sdk/solid, @ui-sdk/core | 0.1.0-beta.24 (exact) | frontend | Mandated by the constitution |
 | vite, @solidjs/vite-plugin | 8.4.x / 3.0.1 | frontend (dev) | Build and dev server for Solid 2. The plugin's other peers (`@babel/core`, `@solidjs/babel-plugin`, `@solidjs/start-devtools`, `@testing-library/jest-dom`) are optional and not installed; it compiles with its own `@solidjs/compiler` dependency |
 | typescript | 7.x | frontend (dev) | Type checking |
-| vitest, jsdom | 5.x / 31.x | frontend (dev) | Component tests |
+| vitest, jsdom | 5.1.x / 29.1.x | frontend (dev) | Component tests. jsdom 30+ needs Node ≥ 22.22.2; 29.x supports Node 22.13+ |
 | @biomejs/biome | 2.6.x | frontend (dev) | Format + lint in one package (replaces ESLint + Prettier) |
 | lefthook | 2.2.x | repo root (dev) | Git hooks, mandated by the constitution |
 

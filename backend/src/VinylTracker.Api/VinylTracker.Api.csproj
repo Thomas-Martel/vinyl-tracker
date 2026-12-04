@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\VinylTracker.Application\VinylTracker.Application.csproj" />
+    <ProjectReference Include="..\VinylTracker.Infrastructure\VinylTracker.Infrastructure.csproj" />
+  </ItemGroup>
+
+
+</Project>
