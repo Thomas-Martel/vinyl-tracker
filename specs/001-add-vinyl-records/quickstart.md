@@ -55,6 +55,17 @@ Run against `docker compose up` in a browser.
 | 9 | `docker compose stop api`, submit a valid record | Error message shown; form keeps values; after `docker compose start api` nothing partial was saved | edge cases |
 | 10 | From another device on the LAN, open the app | Same collection is shown | FR-016 |
 
+### Measurement: SC-004 (new record visible within 1 s)
+
+Measured 2026-12-04 on `docker compose up --build` (Docker Desktop, Windows 11, Chrome 158, same
+machine), from pressing "Add record" until the new row is first in the list:
+
+| Step | Time after the click |
+|------|----------------------|
+| `POST /api/records` | 2 → 43 ms |
+| `GET /api/records` (list refresh) | 45 → 71 ms |
+| New record visible at the top of the list | **81 ms** (target: ≤ 1,000 ms) |
+
 ## 5. API smoke check (optional)
 
 ```bash

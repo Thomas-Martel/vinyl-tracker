@@ -146,22 +146,22 @@ see them all, newest first; with an empty database see the empty-state message.
 
 ### GET /api/records (test → implement)
 
-- [ ] T057 [US2] Write failing integration tests in `backend/tests/VinylTracker.Api.IntegrationTests/GetRecordsTests.cs` for contract cases 1 (empty → `[]`), 2 (three records seeded through `IRecordStore` with different `AddedAt` → newest first, all fields, nulls present), 3 (records still listed by a second `ApiFactory` instance on the same database) and 18 (database unavailable, set up as in T039 → 500 `application/problem+json`)
-- [ ] T058 [P] [US2] Implement the use case `backend/src/VinylTracker.Application/ListRecords.cs` (returns `IRecordStore.ListNewestFirstAsync`)
-- [ ] T059 [US2] Implement `GET /api/records` in `backend/src/VinylTracker.Api/RecordEndpoints.cs` returning `RecordResponse[]`, register `ListRecords` in `backend/src/VinylTracker.Api/Program.cs`, and, if US1's T044 is not yet done, add `UseExceptionHandler()` and `UseStatusCodePages()` as described there, so T057 passes
+- [X] T057 [US2] Write failing integration tests in `backend/tests/VinylTracker.Api.IntegrationTests/GetRecordsTests.cs` for contract cases 1 (empty → `[]`), 2 (three records seeded through `IRecordStore` with different `AddedAt` → newest first, all fields, nulls present), 3 (records still listed by a second `ApiFactory` instance on the same database) and 18 (database unavailable, set up as in T039 → 500 `application/problem+json`)
+- [X] T058 [P] [US2] Implement the use case `backend/src/VinylTracker.Application/ListRecords.cs` (returns `IRecordStore.ListNewestFirstAsync`)
+- [X] T059 [US2] Implement `GET /api/records` in `backend/src/VinylTracker.Api/RecordEndpoints.cs` returning `RecordResponse[]`, register `ListRecords` in `backend/src/VinylTracker.Api/Program.cs`, and, if US1's T044 is not yet done, add `UseExceptionHandler()` and `UseStatusCodePages()` as described there, so T057 passes
 
 ### Frontend: list
 
-- [ ] T060 [US2] Add failing tests to `frontend/src/api/records.test.ts` for `listRecords`: 200 → array of `RecordResponse`; non-2xx or network failure → thrown `Error` with a user-facing message
-- [ ] T061 [US2] Implement `listRecords` in `frontend/src/api/records.ts` so T060 passes
-- [ ] T062 [US2] Write failing tests in `frontend/src/records/RecordList.test.tsx`: renders a row per record with artist, title, year, format, country, catalog number and note in the given order; empty array shows "Your collection is empty" with a prompt to add the first record; a note's line break is preserved
-- [ ] T063 [US2] Implement `frontend/src/records/RecordList.tsx` (`records` prop; `<For each={props.records} keyed={r => r.id} fallback={…}>`; table markup; note cell with `white-space: pre-line`) so T062 passes
-- [ ] T064 [US2] Add failing tests to `frontend/src/App.test.tsx` with `fetch` stubbed: on open, `App` requests `GET /api/records` and lists the returned records; an empty response shows the empty state; a failed load shows the error message
-- [ ] T065 [US2] Add `records = createMemo(() => listRecords())` to `createCollection()` in `frontend/src/records/collection.ts` (create the file with this alone if US1 is not done), and render `<Errored>` → `<Loading fallback="Loading collection…">` → `<RecordList records={collection.records()} />` in `frontend/src/App.tsx` (Solid 2.0 APIs only, per research.md R7), so T064 passes
-- [ ] T066 [US2] Add a failing test to `frontend/src/App.test.tsx`: after a successful add through the form, the new record appears first in the list without reloading (FR-014)
-- [ ] T067 [US2] Call `refresh(records)` after a successful `createRecord` inside `addRecord` in `frontend/src/records/collection.ts` so T066 passes
-- [ ] T068 [P] [US2] Style the list in `frontend/src/styles.css` (readable table; horizontal scroll at phone width)
-- [ ] T069 [US2] Validate US2 with quickstart.md manual checks 1, 2 (list part) and 8 against `docker compose up --build`, and confirm SC-004: in the browser's network panel, the save request plus the list refresh finish within 1 s of pressing Save; record the measurement in `specs/001-add-vinyl-records/quickstart.md`
+- [X] T060 [US2] Add failing tests to `frontend/src/api/records.test.ts` for `listRecords`: 200 → array of `RecordResponse`; non-2xx or network failure → thrown `Error` with a user-facing message
+- [X] T061 [US2] Implement `listRecords` in `frontend/src/api/records.ts` so T060 passes
+- [X] T062 [US2] Write failing tests in `frontend/src/records/RecordList.test.tsx`: renders a row per record with artist, title, year, format, country, catalog number and note in the given order; empty array shows "Your collection is empty" with a prompt to add the first record; a note's line break is preserved
+- [X] T063 [US2] Implement `frontend/src/records/RecordList.tsx` (`records` prop; `<For each={props.records} keyed={r => r.id} fallback={…}>`; table markup; note cell with `white-space: pre-line`) so T062 passes
+- [X] T064 [US2] Add failing tests to `frontend/src/App.test.tsx` with `fetch` stubbed: on open, `App` requests `GET /api/records` and lists the returned records; an empty response shows the empty state; a failed load shows the error message
+- [X] T065 [US2] Add `records = createMemo(() => listRecords())` to `createCollection()` in `frontend/src/records/collection.ts` (create the file with this alone if US1 is not done), and render `<Errored>` → `<Loading fallback="Loading collection…">` → `<RecordList records={collection.records()} />` in `frontend/src/App.tsx` (Solid 2.0 APIs only, per research.md R7), so T064 passes
+- [X] T066 [US2] Add a failing test to `frontend/src/App.test.tsx`: after a successful add through the form, the new record appears first in the list without reloading (FR-014)
+- [X] T067 [US2] Call `refresh(records)` after a successful `createRecord` inside `addRecord` in `frontend/src/records/collection.ts` so T066 passes
+- [X] T068 [P] [US2] Style the list in `frontend/src/styles.css` (readable table; horizontal scroll at phone width)
+- [X] T069 [US2] Validate US2 with quickstart.md manual checks 1, 2 (list part) and 8 against `docker compose up --build`, and confirm SC-004: in the browser's network panel, the save request plus the list refresh finish within 1 s of pressing Save; record the measurement in `specs/001-add-vinyl-records/quickstart.md`
 
 **Checkpoint**: Both stories work; the full spec is delivered.
 

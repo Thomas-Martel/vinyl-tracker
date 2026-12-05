@@ -8,8 +8,16 @@ internal static class RecordEndpoints
     public static IEndpointRouteBuilder MapRecordEndpoints(this IEndpointRouteBuilder app)
     {
         var records = app.MapGroup("/api/records");
+        records.MapGet("/", ListAsync);
         records.MapPost("/", AddAsync);
         return app;
+    }
+
+    private static async Task<Ok<RecordResponse[]>> ListAsync(
+        ListRecords listRecords, CancellationToken cancellationToken)
+    {
+        var records = await listRecords.ExecuteAsync(cancellationToken);
+        return TypedResults.Ok(records.Select(RecordResponse.From).ToArray());
     }
 
     private static async Task<Results<Created<RecordResponse>, ValidationProblem>> AddAsync(

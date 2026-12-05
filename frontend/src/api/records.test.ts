@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRecord } from "./records";
+import { createRecord, listRecords } from "./records";
 import type { CreateRecordRequest, RecordResponse } from "./types";
 
 const input: CreateRecordRequest = {
@@ -93,5 +93,41 @@ describe("createRecord", () => {
       ok: false,
       error: "The record could not be saved. Please try again.",
     });
+  });
+});
+
+describe("listRecords", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const loadFailed = "Your collection could not be loaded. Please reload the page.";
+
+  it("GETs /api/records and returns the records in the order given", async () => {
+    const older: RecordResponse = { ...saved, id: "019a8f3d-0000-7000-8000-000000000001" };
+    const fetchMock = stubFetch(json(200, [saved, older]));
+
+    const records = await listRecords();
+
+    expect(records).toEqual([saved, older]);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit | undefined];
+    expect(url).toBe("/api/records");
+    expect(init?.method ?? "GET").toBe("GET");
+  });
+
+  it("returns an empty array for an empty collection", async () => {
+    stubFetch(json(200, []));
+
+    expect(await listRecords()).toEqual([]);
+  });
+
+  it.each([500, 503, 404])("throws a user-facing error on %i", async (status) => {
+    stubFetch(json(status, { status }, "application/problem+json"));
+
+    await expect(listRecords()).rejects.toThrow(loadFailed);
+  });
+
+  it("throws a user-facing error when the network fails", async () => {
+    stubFetch(new TypeError("Failed to fetch"));
+
+    await expect(listRecords()).rejects.toThrow(loadFailed);
   });
 });

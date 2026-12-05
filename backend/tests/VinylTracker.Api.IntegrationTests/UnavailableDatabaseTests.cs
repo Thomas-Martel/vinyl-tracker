@@ -41,6 +41,15 @@ public sealed class UnavailableDatabaseTests : IAsyncLifetime
         await AssertInternalErrorAsync(response);
     }
 
+    // Case 18
+    [Fact]
+    public async Task GetReturns500ProblemDetailsWithoutExceptionDetails()
+    {
+        var response = await _client.GetAsync(new Uri("/api/records", UriKind.Relative), Ct);
+
+        await AssertInternalErrorAsync(response);
+    }
+
     internal static async Task AssertInternalErrorAsync(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);

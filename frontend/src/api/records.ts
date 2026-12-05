@@ -38,3 +38,24 @@ export async function createRecord(input: CreateRecordRequest): Promise<CreateRe
 
   return { ok: false, error: saveFailed };
 }
+
+const loadFailed = "Your collection could not be loaded. Please reload the page.";
+
+/**
+ * GET /api/records: the whole collection, newest first (contracts/records-api.md).
+ * Throws an Error with a user-facing message, so an `<Errored>` boundary can show it.
+ */
+export async function listRecords(): Promise<RecordResponse[]> {
+  let response: Response;
+  try {
+    response = await fetch("/api/records");
+  } catch {
+    throw new Error(loadFailed);
+  }
+  if (!response.ok) {
+    throw new Error(loadFailed);
+  }
+  return (await response.json().catch(() => {
+    throw new Error(loadFailed);
+  })) as RecordResponse[];
+}

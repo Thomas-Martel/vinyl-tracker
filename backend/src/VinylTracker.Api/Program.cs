@@ -12,6 +12,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddProblemDetails();
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddScoped<AddRecord>();
+builder.Services.AddScoped<ListRecords>();
 
 // Binding failures throw, so BadRequestExceptionHandler can answer them with problem details.
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
