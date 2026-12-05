@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
 using VinylTracker.Application;
 
@@ -20,10 +21,18 @@ internal static class RecordEndpoints
         return TypedResults.Ok(records.Select(RecordResponse.From).ToArray());
     }
 
-    private static async Task<Results<Created<RecordResponse>, ValidationProblem>> AddAsync(
-        CreateRecordRequest request, AddRecord addRecord, CancellationToken cancellationToken)
+    private static async Task<Results<Created<RecordResponse>, ValidationProblem, ProblemHttpResult>> AddAsync(
+        JsonElement body, AddRecord addRecord, TimeProvider clock, CancellationToken cancellationToken)
     {
-        var result = await addRecord.ExecuteAsync(request.ToInput(), cancellationToken);
+        if (body.ValueKind != JsonValueKind.Object)
+        {
+            return TypedResults.Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "The request body must be a JSON object.");
+        }
+
+        var (input, inputErrors) = CreateRecordRequest.Read(body, clock);
+        var result = await addRecord.ExecuteAsync(input, inputErrors, cancellationToken);
         return result.Value is { } record
             ? TypedResults.Created((string?)null, RecordResponse.From(record)) // no single-record endpoint yet, so no Location
             : TypedResults.ValidationProblem(result.Errors);

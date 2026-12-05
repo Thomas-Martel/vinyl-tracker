@@ -90,9 +90,10 @@ well beyond 5,000 records or the target device is slower.
   pressing Add record again saved the same values.
 - **Check 10** (2026-12-04): `docker compose config` publishes only `web` (`8080:80`); `db` and
   `api` publish nothing. From the host's LAN address (`http://<LAN-IP>:8080`) the page and
-  `GET /api/records` answer `200`; the API and database ports are not reachable. Opening the
-  app from a second physical device (phone) still needs to be done by hand; if it fails, allow
-  inbound TCP 8080 on the host firewall for the private network only.
+  `GET /api/records` answer `200`; the API and database ports are not reachable. On
+  2026-12-05 the collector opened the app from a phone on the same home network: the page
+  loaded. If a device cannot reach it, allow inbound TCP 8080 on the host firewall for the
+  private network only.
 
 ## 5. API smoke check (optional)
 

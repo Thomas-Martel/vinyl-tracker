@@ -86,6 +86,21 @@ describe("createRecord", () => {
     });
   });
 
+  it("returns a user-facing error when a 201 body is not JSON", async () => {
+    stubFetch(new Response("<html>proxy page</html>", { status: 201 }));
+
+    expect(await createRecord(input)).toEqual({
+      ok: false,
+      error: "The record could not be saved. Please try again.",
+    });
+  });
+
+  it("returns a general error when a 400 body is not JSON", async () => {
+    stubFetch(new Response("Bad Request", { status: 400 }));
+
+    expect(await createRecord(input)).toEqual({ ok: false, error: expect.any(String) });
+  });
+
   it("returns a user-facing error when the network fails", async () => {
     stubFetch(new TypeError("Failed to fetch"));
 
@@ -127,6 +142,12 @@ describe("listRecords", () => {
 
   it("throws a user-facing error when the network fails", async () => {
     stubFetch(new TypeError("Failed to fetch"));
+
+    await expect(listRecords()).rejects.toThrow(loadFailed);
+  });
+
+  it("throws a user-facing error when a 200 body is not JSON", async () => {
+    stubFetch(new Response("<html>proxy page</html>", { status: 200 }));
 
     await expect(listRecords()).rejects.toThrow(loadFailed);
   });

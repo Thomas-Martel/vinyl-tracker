@@ -87,6 +87,30 @@ describe("App", () => {
       expect(listedTitles(container)).toEqual(["Miles Davis / Kind of Blue", "Björk / Debut"]);
     });
 
+    it("shows a loading message until the collection arrives", async () => {
+      let respond: (response: Response) => void = () => {};
+      const pending = new Promise<Response>((resolve) => {
+        respond = resolve;
+      });
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(() => pending),
+      );
+      const { container } = renderApp();
+      await settle();
+
+      expect(container.querySelector(".collection-loading")?.textContent).toBe(
+        "Loading collection…",
+      );
+      expect(container.querySelector(".collection")).toBeNull();
+
+      respond(Response.json([kindOfBlue]));
+      await settle();
+
+      expect(container.querySelector(".collection-loading")).toBeNull();
+      expect(listedTitles(container)).toEqual(["Miles Davis / Kind of Blue"]);
+    });
+
     it("shows the empty state for an empty collection", async () => {
       stubApi(noPost);
       const { container } = renderApp();
@@ -136,6 +160,36 @@ describe("App", () => {
     expect(listedTitles(container)).toEqual(["Miles Davis / Kind of Blue", "Björk / Debut"]);
     const gets = fetchMock.mock.calls.filter(([, init]) => (init?.method ?? "GET") === "GET");
     expect(gets).toHaveLength(2);
+  });
+
+  it("shows every invalid field, including a year that is not a whole number (FR-007)", async () => {
+    const fetchMock = stubApi(() =>
+      problem(400, {
+        errors: {
+          artist: ["Artist is required."],
+          year: ["Year must be between 1948 and 2027."],
+        },
+      }),
+    );
+    const { form } = renderApp();
+
+    await fill(form, "artist", "   ");
+    await fill(form, "title", "Kind of Blue");
+    await fill(form, "year", "late 60s");
+    await submit(form);
+
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
+    expect(JSON.parse(post?.[1]?.body as string)).toMatchObject({
+      artist: "   ",
+      year: "late 60s",
+    });
+    for (const [name, message] of [
+      ["artist", "Artist is required."],
+      ["year", "Year must be between 1948 and 2027."],
+    ]) {
+      const field = control(form, name as string).closest('[data-slot="field"]');
+      expect(field?.querySelector('[data-slot="field-error"]')?.textContent?.trim()).toBe(message);
+    }
   });
 
   it("renders the add form", () => {

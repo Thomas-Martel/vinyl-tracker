@@ -1,6 +1,7 @@
 # Git hooks (constitution: Development Workflow & Quality Gates).
-# Each command only runs when matching files are staged (pre-commit) or pushed (pre-push),
-# so a side of the repo that doesn't exist yet is skipped. Never bypass with --no-verify.
+# Pre-commit commands only run when matching files are staged. Pre-push commands always run:
+# they have no glob or root, because lefthook finds no "push files" on a new branch's first
+# push and would skip any command filtered by them exactly then. Never bypass with --no-verify.
 # Backend commands run inside backend/ so backend/global.json (SDK pin, test runner) applies.
 
 pre-commit:
@@ -24,16 +25,10 @@ pre-push:
   commands:
     backend-build:
       priority: 1
-      root: "backend/"
-      glob: "*"
-      run: dotnet build VinylTracker.slnx
+      run: cd backend && dotnet build VinylTracker.slnx
     backend-test:
       priority: 2
-      root: "backend/"
-      glob: "*"
-      run: dotnet test --solution VinylTracker.slnx --no-build
+      run: cd backend && dotnet test --solution VinylTracker.slnx --no-build
     frontend-test:
       priority: 3
-      root: "frontend/"
-      glob: "*"
-      run: npm test
+      run: npm --prefix frontend test

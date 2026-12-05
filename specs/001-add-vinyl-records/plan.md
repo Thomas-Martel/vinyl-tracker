@@ -128,7 +128,7 @@ backend/
 │       ├── Program.cs               # DI, ProblemDetails, migrate on startup, map endpoints
 │       ├── RecordEndpoints.cs       # GET/POST /api/records
 │       ├── RecordDtos.cs            # CreateRecordRequest, RecordResponse
-│       └── BadRequestExceptionHandler.cs # binding failures (bad JSON, wrong type, 415) → problem details
+│       └── BadRequestExceptionHandler.cs # binding failures (bad JSON, 415) → problem details
 └── tests/
     ├── VinylTracker.Domain.Tests/           # unit tests for Record.Create rules
     └── VinylTracker.Api.IntegrationTests/   # WebApplicationFactory + Testcontainers
@@ -163,7 +163,7 @@ frontend/
     │   ├── collection.ts            # records = createMemo(listRecords); addRecord = action(...)
     │   ├── AddRecordForm.tsx        # ui-sdk Field/Input/Textarea/Select/Button
     │   ├── AddRecordForm.test.tsx
-    │   ├── RecordList.tsx           # <Loading>/<Errored>/<For>, empty state
+    │   ├── RecordList.tsx           # table via <For keyed>; <Show> empty state
     │   └── RecordList.test.tsx
     └── test/
         ├── setup.ts                 # jsdom stub for getAnimations (used by ui-sdk popups)
@@ -187,25 +187,32 @@ fully covered by the integration tests. The frontend is one Vite app organized b
 
 ### Key design notes
 
-- **Request flow (POST)**: `RecordEndpoints` maps `CreateRecordRequest` → `AddRecord` use case
-  → `Record.Create(..., TimeProvider)` → on errors, `Results.ValidationProblem(errors)`; on
-  success, `IRecordStore.AddAsync` then `201` with `RecordResponse`.
+- **Request flow (POST)**: the endpoint binds the body as a `JsonElement`;
+  `CreateRecordRequest.Read` turns it into a `RecordInput` plus errors for values of the wrong
+  JSON type → `AddRecord` use case → `Record.Create(..., TimeProvider)`, merging both sets of
+  errors → on errors, `Results.ValidationProblem(errors)` with every invalid field (FR-007); on
+  success, `IRecordStore.AddAsync` then `201` with `RecordResponse`. A body that is not a JSON
+  object gets `400` problem details.
 - **Error shape**: `AddProblemDetails()`, `UseExceptionHandler()` and `UseStatusCodePages()`
   so every error, including 415 and unhandled 500s, returns `application/problem+json`
-  without exception details outside Development. JSON binding failures are configured to
-  return problem details too, so a non-integer `year` or invalid JSON yields
-  `400 application/problem+json` (contract cases 15–18).
+  without exception details outside Development. Binding failures (invalid JSON, 415) throw
+  and `BadRequestExceptionHandler` answers them with problem details; a wrong JSON type such as
+  `"year": "late 60s"` is a field error instead (above), so it never hides other invalid fields
+  (contract cases 15–18).
 - **Frontend data flow (Solid 2.0)**: `collection.ts` holds `records` (async `createMemo`)
   and `addRecord` (`action` generator that posts, then `refresh(records)` on success and returns
   `{ ok: true }` or `{ ok: false, errors }`). `AddRecordForm` awaits `addRecord`, shows
   per-field server errors through `<Field invalid>` + `<FieldError>`, keeps typed values on
   failure (uncontrolled inputs) and resets the form on success. A `createOptimistic(false)` flag
-  drives the "Saving…" button state. `RecordList` wraps `<For keyed={r => r.id}>` in
-  `<Errored>` and `<Loading>`. State is created inside `App` and passed by props (no
-  module-scope state, no context needed for one screen).
-- **Year input**: a text `Input` with `inputmode="numeric"`. The client rejects non-integer text
-  before sending (the only client-side rule besides native `required` / `maxlength`); range and
-  all other rules come from the server so they are defined once.
+  drives the "Saving…" button state. `App` renders `<Errored>` → `<Loading>` →
+  `<RecordList records={collection.records()} />` (T065), so a failed load keeps the form usable;
+  `RecordList` renders the table with `<For keyed={r => r.id}>` and uses `<Show>` for the empty
+  state, so an empty collection shows only the message, not an empty table. State is created
+  inside `App` and passed by props (no module-scope state, no context needed for one screen).
+- **Year input**: a text `Input` with `inputmode="numeric"`. A whole number is sent as a
+  number; anything else is sent as typed, and the server rejects it with the year range together
+  with every other invalid field (FR-007). The only client-side rules are native `required` /
+  `maxlength`; all others come from the server so they are defined once.
 - **Line breaks in notes** are displayed with `white-space: pre-line`.
 
 ## Complexity Tracking

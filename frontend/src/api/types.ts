@@ -20,7 +20,11 @@ export interface RecordResponse {
 export interface CreateRecordRequest {
   artist: string;
   title: string;
-  year?: number | null;
+  /**
+   * A whole number, or the text as typed when it is not one (e.g. "late 60s"): the API then
+   * reports the accepted year range together with every other invalid field (FR-007).
+   */
+  year?: number | string | null;
   format?: RecordFormat | null;
   country?: string | null;
   catalogNumber?: string | null;

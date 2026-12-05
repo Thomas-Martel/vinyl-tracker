@@ -114,11 +114,14 @@ invalid field (FR-007), keyed by request property name. Nothing is saved.
 
 Messages per field are listed in [../data-model.md](../data-model.md#validation-error-messages-returned-per-field).
 
+A property with the wrong JSON type (e.g., `"year": "late 60s"`, `"artist": 5`) is a validation
+error for that property, reported in `errors` together with every other invalid field
+(messages in data-model.md). Nothing is saved.
+
 ### 400 Bad Request — malformed body
 
-Body is not valid JSON, or a property has the wrong JSON type (e.g., `"year": "late 60s"`):
-problem details with status 400. When the offending property is known, `errors` names it
-(e.g., `errors.year`). Nothing is saved.
+Body is not valid JSON, or is valid JSON but not an object (e.g., `[]`): problem details with
+status 400 and no `errors`. Nothing is saved.
 
 ### Errors
 
@@ -148,7 +151,7 @@ problem details with status 400. When the offending property is known, `errors` 
 | 12 | POST | Leading/trailing spaces; blank optional fields | Stored trimmed; blank → `null` |
 | 13 | POST | Same artist and title twice | 201 twice; two records listed |
 | 14 | POST | Non-ASCII artist/title, note with line breaks | Round-trips exactly |
-| 15 | POST | `"year": "late 60s"`; invalid JSON | 400 problem details; nothing saved |
+| 15 | POST | `"year": "late 60s"` (with blank artist); other wrong JSON types; invalid JSON; body not an object | 400 problem details; wrong types named in `errors` with every other invalid field; nothing saved |
 | 16 | POST | `Content-Type: text/plain` | 415 problem details |
 | 17 | POST | Database stopped after the API started; valid body | 500 problem details, no exception details |
 | 18 | GET | Database stopped after the API started | 500 problem details, no exception details |

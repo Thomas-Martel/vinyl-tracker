@@ -90,13 +90,15 @@ packages (`solid-js@2.0.4` `CHEATSHEET.md`, `@solidjs/signals@2.0.4` types,
   `@solidjs/vite-plugin@3.0.1`, TypeScript strict with `"jsxImportSource": "@solidjs/web"`.
   2.0 patterns used:
   - Loading the list: async computation `const records = createMemo(() => listRecords())`
-    rendered inside `<Loading fallback=…>`; load failures in `<Errored>`.
+    rendered inside `<Loading fallback=…>`; load failures in `<Errored>` (both in `App`, around
+    the list only, so the form stays usable).
   - Saving: `const addRecord = action(function* (input) { … yield createRecord(input) …
     refresh(records) … })`. `action` returns a `Promise` of the generator's result, so the form
     awaits it to get field errors.
   - Saving indicator: `createOptimistic(false)` flag set inside the action (the cheatsheet's
     recommended "saving…" affordance; not `isPending`).
-  - List rendering: `<For each={records()} keyed={r => r.id} fallback={<EmptyState/>}>`.
+  - List rendering: `<For each={records()} keyed={r => r.id}>` inside a `<Show>` whose fallback
+    is the empty state, so an empty collection shows the message instead of an empty table.
   - Imports from `solid-js` and `@solidjs/web` only; no `solid-js/web`, `solid-js/store`.
 - **Not used (1.x patterns)**: `createResource`, `Suspense`, `ErrorBoundary`, `onMount`,
   `startTransition`, `batch`, `classList`, `splitProps`/`mergeProps`, `Context.Provider`.
@@ -179,7 +181,8 @@ packages (`solid-js@2.0.4` `CHEATSHEET.md`, `@solidjs/signals@2.0.4` types,
 - **Decision**: JSON with camelCase names. `POST /api/records` returns `201 Created` with the
   created record in the body and no `Location` header (there is no single-record endpoint yet).
   Validation errors are RFC 9457 problem details with an `errors` object keyed by camelCase
-  field name. Malformed JSON or a non-integer `year` returns `400` problem details.
+  field name. A value of the wrong JSON type (e.g. a non-integer `year`) is reported as a field
+  error together with every other invalid field; malformed JSON returns `400` problem details.
 - **Rationale**: Consistent error shape (constitution, Technology Stack). Adding a
   `GET /api/records/{id}` only to fill a `Location` header would be a premature endpoint
   (Principle V).

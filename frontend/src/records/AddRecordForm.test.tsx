@@ -137,8 +137,6 @@ describe("AddRecordForm", () => {
   });
 
   describe("errors", () => {
-    afterEach(() => vi.useRealTimers());
-
     /** The error text shown in the field of the control named `name`, or "" when none shows. */
     function fieldError(form: HTMLFormElement, name: string): string {
       const field = control(form, name).closest('[data-slot="field"]');
@@ -191,20 +189,42 @@ describe("AddRecordForm", () => {
     });
 
     it.each(["late 60s", "1959.5", "-1959", "19 59"])(
-      "rejects the year %j with the accepted range, without calling onAdd",
+      "sends the year %j as typed, so the server judges it with every other field",
       async (year) => {
-        vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-03T12:00:00Z") });
-        const { form, onAdd } = renderForm();
+        const { form, onAdd } = renderForm(
+          vi.fn<OnAdd>(async () => ({
+            ok: false,
+            errors: { year: ["Year must be between 1948 and 2027."] },
+          })),
+        );
         await fillValid(form);
 
         await fill(form, "year", year);
         await submit(form);
 
-        expect(onAdd).not.toHaveBeenCalled();
+        expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ year }));
         expect(fieldError(form, "year")).toBe("Year must be between 1948 and 2027.");
         expect(control(form, "year").value).toBe(year);
       },
     );
+
+    it("shows every field the server rejects when the year is not a whole number", async () => {
+      const { form } = renderForm(async () => ({
+        ok: false,
+        errors: {
+          artist: ["Artist is required."],
+          year: ["Year must be between 1948 and 2027."],
+        },
+      }));
+      await fill(form, "artist", "   ");
+      await fill(form, "title", "Kind of Blue");
+      await fill(form, "year", "late 60s");
+
+      await submit(form);
+
+      expect(fieldError(form, "artist")).toBe("Artist is required.");
+      expect(fieldError(form, "year")).toBe("Year must be between 1948 and 2027.");
+    });
 
     it("accepts a year with surrounding spaces", async () => {
       const { form, onAdd } = renderForm();
@@ -285,6 +305,37 @@ describe("AddRecordForm", () => {
       }
       expect(labelled(container, "Format").textContent?.trim()).toBe("None");
       expect(button(form).textContent?.trim()).toBe("Add record");
+    });
+
+    it("ignores a second submit while the first save is running", async () => {
+      const save = deferred();
+      const onAdd = vi.fn<OnAdd>(() => save.promise);
+      const { form } = renderForm(onAdd);
+      await fill(form, "artist", "Miles Davis");
+      await fill(form, "title", "Kind of Blue");
+
+      form.requestSubmit();
+      await settle();
+      form.requestSubmit(); // e.g. Enter in a field: not stopped by the disabled button
+      await settle();
+
+      expect(onAdd).toHaveBeenCalledOnce();
+      save.resolve(savedResult);
+      await settle();
+    });
+
+    it("hides the saved confirmation once the collector starts the next record", async () => {
+      const { container, form } = renderForm(async () => savedResult);
+      await fill(form, "artist", "Miles Davis");
+      await fill(form, "title", "Kind of Blue");
+      await submit(form);
+      expect(container.querySelector('[role="status"]')?.textContent?.trim()).toBe(
+        "Saved Kind of Blue",
+      );
+
+      await fill(form, "artist", "J");
+
+      expect(container.querySelector('[role="status"]')?.textContent?.trim()).toBe("");
     });
 
     it("does not confirm a save that failed", async () => {

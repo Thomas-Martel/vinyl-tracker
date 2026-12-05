@@ -309,4 +309,94 @@ public class PostRecordTests(PostgresFixture postgres) : ApiTest(postgres)
         Assert.Equal(415, (await ReadJsonAsync(response)).GetProperty("status").GetInt32());
         await AssertNothingSavedAsync();
     }
+
+    // Contract: "Unknown properties are ignored."
+    [Fact]
+    public async Task UnknownPropertiesAreIgnored()
+    {
+        var response = await PostRawAsync(
+            """{"artist":"Miles Davis","title":"Kind of Blue","label":"Columbia","id":"x","addedAt":"1900-01-01"}""");
+
+        var body = await AssertCreatedAsync(response);
+        Assert.False(body.TryGetProperty("label", out _));
+        Assert.Equal(Now, body.GetProperty("addedAt").GetDateTimeOffset());
+        Assert.Equal("Kind of Blue", Assert.Single(await StoredRecordsAsync()).Title);
+    }
+
+    [Fact]
+    public async Task ExplicitNullOptionalFieldsAreAccepted()
+    {
+        var response = await PostRawAsync(
+            """{"artist":"A","title":"T","year":null,"format":null,"country":null,"catalogNumber":null,"note":null}""");
+
+        await AssertCreatedAsync(response);
+        Assert.Single(await StoredRecordsAsync());
+    }
+
+    // Wrong JSON types (contract case 15, data-model.md messages)
+    [Theory]
+    [InlineData("""{"artist":5,"title":"T"}""", "artist", "Artist must be text.")]
+    [InlineData("""{"artist":"A","title":true}""", "title", "Title must be text.")]
+    [InlineData("""{"artist":"A","title":"T","country":["US"]}""", "country", "Country must be text.")]
+    [InlineData("""{"artist":"A","title":"T","catalogNumber":1355}""", "catalogNumber", "Catalog number must be text.")]
+    [InlineData("""{"artist":"A","title":"T","note":{"text":"x"}}""", "note", "Note must be text.")]
+    [InlineData("""{"artist":"A","title":"T","format":1}""", "format", "Format must be LP, EP or Single.")]
+    [InlineData("""{"artist":"A","title":"T","year":"1959"}""", "year", "Year must be between 1948 and 2027.")]
+    [InlineData("""{"artist":"A","title":"T","year":1959.5}""", "year", "Year must be between 1948 and 2027.")]
+    [InlineData("""{"artist":"A","title":"T","year":99999999999}""", "year", "Year must be between 1948 and 2027.")]
+    public async Task WrongTypedValueReturns400NamingTheField(string json, string field, string message)
+    {
+        var response = await PostRawAsync(json);
+
+        var errors = await AssertValidationProblemAsync(response, field);
+        Assert.Equal([message], Messages(errors, field));
+        await AssertNothingSavedAsync();
+    }
+
+    // FR-007: a wrong-typed value must not hide the other invalid fields.
+    [Fact]
+    public async Task NonIntegerYearIsReportedTogetherWithOtherInvalidFields()
+    {
+        var response = await PostRawAsync("""{"artist":"   ","title":"T","year":"late 60s"}""");
+
+        var errors = await AssertValidationProblemAsync(response, "artist", "year");
+        Assert.Equal(["Artist is required."], Messages(errors, "artist"));
+        Assert.Equal(["Year must be between 1948 and 2027."], Messages(errors, "year"));
+        await AssertNothingSavedAsync();
+    }
+
+    [Fact]
+    public async Task WrongTypesAndRuleViolationsAreAllReportedTogether()
+    {
+        var response = await PostRawAsync(
+            """{"artist":5,"title":"","year":1820,"format":7,"note":"ok"}""");
+
+        var errors = await AssertValidationProblemAsync(response, "artist", "title", "year", "format");
+        Assert.Equal(["Artist must be text."], Messages(errors, "artist"));
+        Assert.Equal(["Title is required."], Messages(errors, "title"));
+        await AssertNothingSavedAsync();
+    }
+
+    [Fact]
+    public async Task WrongTypedOptionalFieldOnAnOtherwiseValidRecordSavesNothing()
+    {
+        var response = await PostRawAsync("""{"artist":"Miles Davis","title":"Kind of Blue","note":5}""");
+
+        await AssertValidationProblemAsync(response, "note");
+        await AssertNothingSavedAsync();
+    }
+
+    [Theory]
+    [InlineData("[]")]
+    [InlineData("\"Kind of Blue\"")]
+    [InlineData("null")]
+    public async Task BodyThatIsNotAnObjectReturns400ProblemDetails(string json)
+    {
+        var response = await PostRawAsync(json);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(400, (await ReadJsonAsync(response)).GetProperty("status").GetInt32());
+        await AssertNothingSavedAsync();
+    }
 }

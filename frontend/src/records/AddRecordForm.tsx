@@ -26,36 +26,28 @@ const formats = [
   { value: "Single", label: "Single" },
 ];
 
-/** Same rule and message as the API (data-model.md Record.Year); the API stays the authority. */
-function yearRangeMessage(): string {
-  return `Year must be between 1948 and ${new Date().getUTCFullYear() + 1}.`;
-}
-
 /** Optional text: empty becomes null (the API also trims and turns blank into null). */
 function optional(data: FormData, name: string): string | null {
   const value = String(data.get(name) ?? "");
   return value === "" ? null : value;
 }
 
-/** The typed values, or the year error when the year is not a whole number. */
-function readInput(
-  form: HTMLFormElement,
-): { input: CreateRecordRequest } | { errors: FieldErrors } {
+/**
+ * The typed values. The API judges every rule, so all invalid fields come back together
+ * (FR-007): a year that is not a whole number is sent as typed and rejected there.
+ */
+function readInput(form: HTMLFormElement): CreateRecordRequest {
   const data = new FormData(form);
   const year = String(data.get("year") ?? "").trim();
-  if (year !== "" && !/^\d+$/.test(year)) {
-    return { errors: { year: [yearRangeMessage()] } };
-  }
-  const input: CreateRecordRequest = {
+  return {
     artist: String(data.get("artist") ?? ""),
     title: String(data.get("title") ?? ""),
-    year: year === "" ? null : Number(year),
+    year: year === "" ? null : /^\d+$/.test(year) ? Number(year) : year,
     format: optional(data, "format") as RecordFormat | null,
     country: optional(data, "country"),
     catalogNumber: optional(data, "catalogNumber"),
     note: optional(data, "note"),
   };
-  return { input };
 }
 
 /** The add-record form (US1). Inputs are uncontrolled; the browser holds what was typed. */
@@ -91,13 +83,8 @@ export function AddRecordForm(props: AddRecordFormProps) {
     if (saving()) return;
     setFormError("");
     setSavedMessage("");
-    const read = readInput(event.currentTarget);
-    if ("errors" in read) {
-      setErrors(read.errors);
-      return;
-    }
     setErrors({});
-    void save(event.currentTarget, read.input);
+    void save(event.currentTarget, readInput(event.currentTarget));
   }
 
   function onInput(event: InputEvent) {

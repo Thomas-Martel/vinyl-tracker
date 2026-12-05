@@ -39,11 +39,15 @@ Notes:
 | `artist` | too long | "Artist must be 200 characters or fewer." |
 | `title` | empty | "Title is required." |
 | `title` | too long | "Title must be 200 characters or fewer." |
-| `year` | out of range or not an integer | "Year must be between 1948 and {currentYear + 1}." |
-| `format` | not LP/EP/Single | "Format must be LP, EP or Single." |
+| `year` | out of range, or not a JSON integer (e.g. `"late 60s"`, `1959.5`) | "Year must be between 1948 and {currentYear + 1}." |
+| `format` | not LP/EP/Single, or not a JSON string | "Format must be LP, EP or Single." |
 | `country` | too long | "Country must be 100 characters or fewer." |
 | `catalogNumber` | too long | "Catalog number must be 50 characters or fewer." |
 | `note` | too long | "Note must be 2,000 characters or fewer." |
+| `artist`, `title`, `country`, `catalogNumber`, `note` | not a JSON string (e.g. `"artist": 5`) | "{Artist / Title / Country / Catalog number / Note} must be text." |
+
+A value of the wrong JSON type is reported per field like any other invalid value, together with
+every other invalid field in the same request (FR-007); it never hides them.
 
 ## Value type: RecordFormat (Domain)
 

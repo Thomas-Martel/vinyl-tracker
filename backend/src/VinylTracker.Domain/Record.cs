@@ -111,6 +111,9 @@ public sealed class Record
     /// <summary>The LP format dates from 1948; one year ahead allows announced releases (FR-004).</summary>
     private const int FirstYear = 1948;
 
+    /// <summary>The format error, also for callers whose format value is not text at all.</summary>
+    public const string FormatMessage = "Format must be LP, EP or Single.";
+
     private static void CheckYear(int? year, DateTimeOffset now, Dictionary<string, string[]> errors)
     {
         var lastYear = now.UtcDateTime.Year + 1;
@@ -150,7 +153,7 @@ public sealed class Record
             case "EP": return RecordFormat.EP;
             case "Single": return RecordFormat.Single;
             default:
-                errors["format"] = ["Format must be LP, EP or Single."];
+                errors["format"] = [FormatMessage];
                 return null;
         }
     }
