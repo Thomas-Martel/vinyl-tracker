@@ -88,7 +88,9 @@ Add one record to the collection (FR-001 – FR-009).
 | `catalogNumber` | string \| null | no | ≤ 50 characters; blank → null |
 | `note` | string \| null | no | ≤ 2,000 characters; blank → null; line breaks kept |
 
-Missing optional properties are treated as `null`. Unknown properties are ignored.
+Missing optional properties are treated as `null`. Unknown properties are ignored. Property
+names match case-insensitively (`"Artist"` is `artist`); if a property appears more than once,
+the last value wins.
 
 ### 201 Created
 

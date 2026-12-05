@@ -58,7 +58,10 @@ export function AddRecordForm(props: AddRecordFormProps) {
   // A process affordance: true while a save runs, back to false when the action completes.
   const [saving, setSaving] = createOptimistic(false);
 
-  /** Editing a field clears its server error, so the field uses native validation again. */
+  /**
+   * Editing a field clears its server error, so the field uses native validation again. The
+   * form's input event covers every control, the format Select included (its form value fires it).
+   */
   function clearError(name: string) {
     if (errors()[name]) {
       setErrors(({ [name]: _, ...rest }) => rest);
@@ -117,7 +120,7 @@ export function AddRecordForm(props: AddRecordFormProps) {
         <Input inputmode="numeric" autocomplete="off" />
       </RecordField>
       <RecordField name="format" label="Format">
-        <Select items={formats} defaultValue="" onValueChange={() => clearError("format")}>
+        <Select items={formats} defaultValue="">
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>

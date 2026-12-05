@@ -173,6 +173,21 @@ describe("AddRecordForm", () => {
       expect(control(form, "note").value).toBe("Mono");
     });
 
+    it("clears a format error when another format is chosen", async () => {
+      const { container, form } = renderForm(async () => ({
+        ok: false,
+        errors: { format: ["Format must be LP, EP or Single."], title: ["Title is required."] },
+      }));
+      await fillValid(form);
+      await submit(form);
+      expect(fieldError(form, "format")).toBe("Format must be LP, EP or Single.");
+
+      await chooseFormat(container, "EP");
+
+      expect(fieldError(form, "format")).toBe("");
+      expect(fieldError(form, "title")).toBe("Title is required.");
+    });
+
     it("clears a field's server error when that field is edited", async () => {
       const { form } = renderForm(async () => ({
         ok: false,

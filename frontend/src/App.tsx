@@ -13,11 +13,11 @@ export function App() {
       <h1>Vinyl Tracker</h1>
       <AddRecordForm onAdd={collection.addRecord} />
       <Errored
-        fallback={(error) => (
+        fallback={
           <p class="collection-error" role="alert">
-            {error() instanceof Error ? (error() as Error).message : loadFailed}
+            {loadFailed}
           </p>
-        )}
+        }
       >
         <Loading fallback={<p class="collection-loading">Loading collection…</p>}>
           <RecordList records={collection.records()} />

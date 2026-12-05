@@ -192,6 +192,23 @@ describe("App", () => {
     }
   });
 
+  it.each([
+    ["a 400", () => problem(400, { errors: { artist: ["Artist is required."] } })],
+    ["a 500", () => problem(500, { title: "An error occurred while processing your request." })],
+  ])("does not reload the collection after %s", async (_, answer) => {
+    const fetchMock = stubApi(answer, () => Response.json([debut]));
+    const { form } = renderApp();
+    await settle();
+
+    await fill(form, "artist", "  ");
+    await fill(form, "title", "Kind of Blue");
+    await submit(form);
+    await settle();
+
+    const gets = fetchMock.mock.calls.filter(([, init]) => (init?.method ?? "GET") === "GET");
+    expect(gets).toHaveLength(1);
+  });
+
   it("renders the add form", () => {
     stubApi(() => new Response(null, { status: 500 }));
 

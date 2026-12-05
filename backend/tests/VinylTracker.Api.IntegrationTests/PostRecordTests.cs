@@ -399,4 +399,25 @@ public class PostRecordTests(PostgresFixture postgres) : ApiTest(postgres)
         Assert.Equal(400, (await ReadJsonAsync(response)).GetProperty("status").GetInt32());
         await AssertNothingSavedAsync();
     }
+
+    // Property names (contracts/records-api.md): matched case-insensitively; a repeated property keeps its last value.
+    [Fact]
+    public async Task PropertyNamesMatchCaseInsensitively()
+    {
+        var response = await PostRawAsync("""{"Artist":"Miles Davis","TITLE":"Kind of Blue","catalognumber":"CL 1355"}""");
+
+        var body = await AssertCreatedAsync(response);
+        Assert.Equal("Miles Davis", body.GetProperty("artist").GetString());
+        Assert.Equal("Kind of Blue", body.GetProperty("title").GetString());
+        Assert.Equal("CL 1355", Assert.Single(await StoredRecordsAsync()).CatalogNumber);
+    }
+
+    [Fact]
+    public async Task ARepeatedPropertyKeepsItsLastValue()
+    {
+        var response = await PostRawAsync("""{"artist":"First","title":"T","Artist":"Last"}""");
+
+        var body = await AssertCreatedAsync(response);
+        Assert.Equal("Last", body.GetProperty("artist").GetString());
+    }
 }
