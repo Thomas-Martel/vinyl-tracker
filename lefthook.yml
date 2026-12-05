@@ -1,0 +1,34 @@
+# Git hooks (constitution: Development Workflow & Quality Gates).
+# Pre-commit commands only run when matching files are staged. Pre-push commands always run:
+# they have no glob or root, because lefthook finds no "push files" on a new branch's first
+# push and would skip any command filtered by them exactly then. Never bypass with --no-verify.
+# Backend commands run inside backend/ so backend/global.json (SDK pin, test runner) applies.
+
+pre-commit:
+  parallel: true
+  commands:
+    backend-format:
+      root: "backend/"
+      glob: "*.cs"
+      run: dotnet format VinylTracker.slnx --verify-no-changes
+    frontend-lint:
+      root: "frontend/"
+      glob: "*.{ts,tsx,js,json,css}"
+      run: npx biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+    frontend-typecheck:
+      root: "frontend/"
+      glob: "*.{ts,tsx}"
+      run: npm run typecheck
+
+pre-push:
+  piped: true
+  commands:
+    backend-build:
+      priority: 1
+      run: cd backend && dotnet build VinylTracker.slnx
+    backend-test:
+      priority: 2
+      run: cd backend && dotnet test --solution VinylTracker.slnx --no-build
+    frontend-test:
+      priority: 3
+      run: npm --prefix frontend test

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VinylTracker.Api/VinylTracker.Api.csproj" />
+    <Project Path="src/VinylTracker.Application/VinylTracker.Application.csproj" />
+    <Project Path="src/VinylTracker.Domain/VinylTracker.Domain.csproj" />
+    <Project Path="src/VinylTracker.Infrastructure/VinylTracker.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VinylTracker.Api.IntegrationTests/VinylTracker.Api.IntegrationTests.csproj" />
+    <Project Path="tests/VinylTracker.Domain.Tests/VinylTracker.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

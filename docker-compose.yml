@@ -1,0 +1,37 @@
+name: vinyl-tracker
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: vinyl_tracker
+      POSTGRES_USER: vinyl_tracker
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vinyl_tracker -d vinyl_tracker"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment:
+      ConnectionStrings__Records: "Host=db;Port=5432;Database=vinyl_tracker;Username=vinyl_tracker;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
