@@ -66,6 +66,34 @@ machine), from pressing "Add record" until the new row is first in the list:
 | `GET /api/records` (list refresh) | 45 → 71 ms |
 | New record visible at the top of the list | **81 ms** (target: ≤ 1,000 ms) |
 
+### Measurement: SC-005 (5,000 records listed within 2 s)
+
+Measured 2026-12-04, same setup as above, on a separate Compose project with 5,000 records
+seeded through `POST /api/records` (all `201`). Time from navigation start until all 5,000 rows
+are in the table, three cold page loads:
+
+| Run | `GET /api/records` (1.1 MB) | All rows rendered |
+|-----|-----------------------------|-------------------|
+| 1 | 133 ms | 1,809 ms |
+| 2 | 135 ms | 1,063 ms |
+| 3 | 79 ms | 1,409 ms |
+
+Passes (target ≤ 2,000 ms), but with little margin: nearly all of the time is building the
+table's DOM, not the request. Revisit (e.g. paging or windowed rendering) if collections grow
+well beyond 5,000 records or the target device is slower.
+
+### Result: checks 9 and 10
+
+- **Check 9** (2026-12-04): with `api` stopped, saving showed "The record could not be saved.
+  Please try again.", kept every typed value and re-enabled the button; the database still
+  held exactly the records it had before (nothing partial). After `docker compose start api`,
+  pressing Add record again saved the same values.
+- **Check 10** (2026-12-04): `docker compose config` publishes only `web` (`8080:80`); `db` and
+  `api` publish nothing. From the host's LAN address (`http://<LAN-IP>:8080`) the page and
+  `GET /api/records` answer `200`; the API and database ports are not reachable. Opening the
+  app from a second physical device (phone) still needs to be done by hand; if it fails, allow
+  inbound TCP 8080 on the host firewall for the private network only.
+
 ## 5. API smoke check (optional)
 
 ```bash

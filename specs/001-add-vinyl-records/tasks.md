@@ -171,11 +171,11 @@ see them all, newest first; with an empty database see the empty-state message.
 
 **Purpose**: Spec-wide checks and documentation
 
-- [ ] T070 Verify SC-005: seed 5,000 records (e.g., a loop of `curl` POSTs as in quickstart.md §5) and confirm the list renders in under 2 seconds; record the result in `specs/001-add-vinyl-records/quickstart.md`
-- [ ] T071 Verify the failure edge case and LAN access: quickstart.md manual checks 9 and 10 (FR-016), including that only port 8080 is published (`docker compose ps`)
-- [ ] T072 [P] Write `README.md` at the repo root: what the app is, prerequisites, `cp .env.example .env`, `npm install`, `docker compose up --build`, how to run tests, link to `specs/001-add-vinyl-records/quickstart.md`
-- [ ] T073 Review against the constitution: no 1.x Solid APIs (`grep` for `createResource`, `Suspense`, `onMount`, `solid-js/web`, `solid-js/store`), no package outside plan.md's dependency table, project references point inward only, no interface besides `IRecordStore`
-- [ ] T074 Run all gates from a clean clone: `npm install`, `dotnet build` and `dotnet test` (both in `backend/`), `npm --prefix frontend run check`, `npm --prefix frontend run typecheck`, `npm --prefix frontend test`, and a `git push` that runs the pre-push hook
+- [X] T070 Verify SC-005: seed 5,000 records (e.g., a loop of `curl` POSTs as in quickstart.md §5) and confirm the list renders in under 2 seconds; record the result in `specs/001-add-vinyl-records/quickstart.md`
+- [X] T071 Verify the failure edge case and LAN access: quickstart.md manual checks 9 and 10 (FR-016), including that only port 8080 is published (`docker compose ps`)
+- [X] T072 [P] Write `README.md` at the repo root: what the app is, prerequisites, `cp .env.example .env`, `npm install`, `docker compose up --build`, how to run tests, link to `specs/001-add-vinyl-records/quickstart.md`
+- [X] T073 Review against the constitution: no 1.x Solid APIs (`grep` for `createResource`, `Suspense`, `onMount`, `solid-js/web`, `solid-js/store`), no package outside plan.md's dependency table, project references point inward only, no interface besides `IRecordStore`
+- [X] T074 Run all gates from a clean clone: `npm install`, `dotnet build` and `dotnet test` (both in `backend/`), `npm --prefix frontend run check`, `npm --prefix frontend run typecheck`, `npm --prefix frontend test`, and a `git push` that runs the pre-push hook
 
 ---
 
